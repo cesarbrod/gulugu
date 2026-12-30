@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gulugu</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #04040a;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #game {
+    display: block;
+    background: radial-gradient(circle at center, #0b0b1a 0%, #020206 100%);
+    border: 5px solid #222;
+    border-radius: 10px;
+    box-shadow: 0 0 50px rgba(0, 210, 255, 0.18), inset 0 0 60px rgba(0, 210, 255, 0.06);
+    cursor: crosshair;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+  #ui {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 34px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 14px rgba(0, 210, 255, 0.55);
+    pointer-events: none;
+    z-index: 15;
+    user-select: none;
+  }
+  .stat { color: #00d2ff; }
+  .stat.lives { color: #ff4d4d; }
+  .stat.score { color: #00ff9d; }
+  .stat.level { color: #b388ff; }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 2, 6, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 25;
+  }
+  h1 {
+    font-size: 60px;
+    margin-bottom: 6px;
+    line-height: 1;
+    background: linear-gradient(to bottom, #00d2ff, #7b2cbf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 24px rgba(0, 210, 255, 0.45));
+  }
+  p { margin-bottom: 26px; font-size: 17px; opacity: 0.92; line-height: 1.6; max-width: 460px; }
+  button {
+    padding: 15px 44px;
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    background: linear-gradient(135deg, #00d2ff, #7b2cbf);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(0, 210, 255, 0.5);
+    transition: transform 0.13s, filter 0.13s;
+  }
+  button:hover { filter: brightness(1.15); transform: scale(1.04); }
+  button:active { transform: scale(0.96); }
+  .hint { margin-top: 18px; font-size: 14px; opacity: 0.7; letter-spacing: 1px; }
+  .hidden { display: none !important; }
+  #msg {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 42px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px currentColor;
+    z-index: 22;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #error {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 60, 60, 0.9);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    z-index: 40;
+    pointer-events: none;
+    display: none;
+    max-width: 90vw;
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+  }
+  #touchControls {
+    display: none;
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 30;
+    user-select: none;
+    touch-action: none;
+  }
+  .touchBtn {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2.5px solid rgba(0, 210, 255, 0.45);
+    color: #00d2ff;
+    font-size: 30px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    box-shadow: 0 0 24px rgba(0, 210, 255, 0.3);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .touchBtn:active {
+    background: rgba(0, 210, 255, 0.35);
+    border-color: #00d2ff;
+    transform: scale(0.92);
+  }
+  #touchShoot {
+    color: #00ff9d;
+    border-color: rgba(0, 255, 157, 0.45);
+    box-shadow: 0 0 24px rgba(0, 255, 157, 0.3);
+    font-size: 26px;
+  }
+  #touchTilt {
+    color: #b388ff;
+    border-color: rgba(179, 136, 255, 0.45);
+    box-shadow: 0 0 24px rgba(179, 136, 255, 0.3);
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  #touchTilt.active {
+    background: rgba(179, 136, 255, 0.35);
+    border-color: #b388ff;
+  }
+  #touchSound {
+    color: #ffd200;
+    border-color: rgba(255, 210, 0, 0.45);
+    box-shadow: 0 0 24px rgba(255, 210, 0, 0.3);
+    font-size: 22px;
+  }
+  #touchSound.muted {
+    color: #666;
+    border-color: rgba(100, 100, 100, 0.3);
+    box-shadow: none;
+  }
+  #touchShoot:active {
+    background: rgba(0, 255, 157, 0.35);
+    border-color: #00ff9d;
+  }
+  @media (any-pointer: coarse), (max-width: 700px) {
+    #touchControls { display: flex; }
+    #game { max-width: 100vw; max-height: 82vh; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="game" width="800" height="600"></canvas>
+  <div id="ui">
+    <div class="stat score">SCORE <span id="scoreVal">0</span></div>
+    <div class="stat lives">LIVES <span id="livesVal">3</span></div>
+    <div class="stat level">LEVEL <span id="levelVal">1</span></div>
+  </div>
+  <div id="msg">LEVEL CLEAR</div>
+  <div id="error"></div>
+  <div id="overlay">
+    <h1 id="overlayTitle">GULUGU</h1>
+    <p id="overlaySub">Stop the buzzing swarm from reaching Earth!</p>
+    <button id="startBtn">START MISSION</button>
+    <div class="hint">ARROWS / WASD to move &bull; SPACE to shoot &bull; Touch controls on phone &bull; ⍰ to tilt &bull; 🔊 sound</div>
+  </div>
+  <div id="touchControls">
+    <div id="touchLeft">◀</div>
+    <div id="touchRight">▶</div>
+    <div id="touchShoot">✦</div>
+    <div id="touchTilt">TILT</div>
+    <div id="touchSound">🔊</div>
+  </div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+const scoreEl = document.getElementById('scoreVal');
+const livesEl = document.getElementById('livesVal');
+const levelEl = document.getElementById('levelVal');
+const overlay = document.getElementById('overlay');
+const startBtn = document.getElementById('startBtn');
+const msgEl = document.getElementById('msg');
+
+const state = {
+  score: 0,
+  lives: 3,
+  level: 1,
+  started: false,
+  gameOver: false,
+  levelClearTimer: 0,
+  shake: 0,
+  flash: 0
+};
+
+const keys = {};
+window.addEventListener('keydown', e => { keys[e.code] = true; });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+const touchLeft = document.getElementById('touchLeft');
+const touchRight = document.getElementById('touchRight');
+const touchShoot = document.getElementById('touchShoot');
+
+function pressKey(code) { keys[code] = true; }
+function releaseKey(code) { keys[code] = false; }
+
+function bindTouch(el, pressCode, releaseCode) {
+  el.addEventListener('touchstart', e => { e.preventDefault(); pressKey(pressCode); }, { passive: false });
+  el.addEventListener('touchend', e => { e.preventDefault(); releaseKey(releaseCode); }, { passive: false });
+  el.addEventListener('touchcancel', e => { e.preventDefault(); releaseKey(releaseCode); }, { passive: false });
+  el.addEventListener('mousedown', e => { e.preventDefault(); pressKey(pressCode); });
+  el.addEventListener('mouseup', e => { e.preventDefault(); releaseKey(releaseCode); });
+  el.addEventListener('mouseleave', e => { releaseKey(releaseCode); });
+}
+
+bindTouch(touchLeft, 'ArrowLeft', 'ArrowLeft');
+bindTouch(touchRight, 'ArrowRight', 'ArrowRight');
+bindTouch(touchShoot, 'Space', 'Space');
+
+// Tilt / accelerometer control
+const touchTilt = document.getElementById('touchTilt');
+let tiltEnabled = false;
+let tiltCenter = 0;
+let tiltCalibrated = false;
+
+// Status hint element for tilt
+const tiltHint = document.createElement('div');
+tiltHint.id = 'tiltHint';
+tiltHint.style.cssText = 'position:absolute;top:60px;left:50%;transform:translateX(-50%);font-size:12px;opacity:0.7;pointer-events:none;z-index:30;color:#b388ff;text-shadow:0 0 8px rgba(0,0,0,0.8);';
+document.body.appendChild(tiltHint);
+
+function setTiltHint(text) { tiltHint.textContent = text; }
+
+function setTilt(enabled) {
+  tiltEnabled = enabled;
+  touchTilt.classList.toggle('active', enabled);
+  touchTilt.textContent = enabled ? 'TILT ON' : 'TILT';
+  if (!enabled) {
+    keys['ArrowLeft'] = false;
+    keys['ArrowRight'] = false;
+    setTiltHint('');
+    window.removeEventListener('deviceorientation', handleDeviceOrientation);
+    window.removeEventListener('devicemotion', handleDeviceMotion);
+  } else {
+    setTiltHint('Tilt ON — hold device level, tilt left/right');
+  }
+}
+
+function calibrateTilt() {
+  tiltCenter = 0;
+  tiltCalibrated = false;
+  setTiltHint('Calibrating… hold device level');
+}
+
+function handleDeviceOrientation(e) {
+  if (!tiltEnabled) return;
+  const gamma = e.gamma;
+  if (gamma == null) return;
+  if (!tiltCalibrated) {
+    tiltCenter = gamma;
+    tiltCalibrated = true;
+    setTiltHint('Tilt ON — tilt left/right to move');
+    return;
+  }
+  const diff = gamma - tiltCenter;
+  const deadzone = 10;
+  keys['ArrowLeft'] = diff < -deadzone;
+  keys['ArrowRight'] = diff > deadzone;
+}
+
+function handleDeviceMotion(e) {
+  if (!tiltEnabled) return;
+  const acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+  const gx = acc.x;
+  if (gx == null) return;
+  if (!tiltCalibrated) {
+    tiltCenter = gx;
+    tiltCalibrated = true;
+    setTiltHint('Tilt ON — tilt left/right to move');
+    return;
+  }
+  const diff = gx - tiltCenter;
+  const deadzone = 0.12;
+  keys['ArrowLeft'] = diff < -deadzone;
+  keys['ArrowRight'] = diff > deadzone;
+}
+
+function requestTilt() {
+  if (tiltEnabled) {
+    setTilt(false);
+    return;
+  }
+
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iOS — needs explicit permission
+    DeviceOrientationEvent.requestPermission()
+      .then(response => {
+        if (response === 'granted') {
+          window.addEventListener('deviceorientation', handleDeviceOrientation);
+          setTilt(true);
+          calibrateTilt();
+        } else {
+          setTiltHint('Motion permission denied');
+        }
+      })
+      .catch(() => setTiltHint('Tilt not available'));
+  } else {
+    // Android / desktop — try orientation, fall back to accelerometer
+    window.addEventListener('deviceorientation', handleDeviceOrientation);
+    setTimeout(() => {
+      if (tiltEnabled && !tiltCalibrated) {
+        window.removeEventListener('deviceorientation', handleDeviceOrientation);
+        window.addEventListener('devicemotion', handleDeviceMotion);
+        setTiltHint('Using accelerometer…');
+      }
+    }, 1500);
+    setTilt(true);
+    calibrateTilt();
+  }
+}
+
+touchTilt.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  requestTilt();
+});
+
+// Sound system (Web Audio API, no external files)
+const soundBtn = document.getElementById('touchSound');
+let audioCtx = null;
+let soundEnabled = true;
+
+function initAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  return !!audioCtx;
+}
+
+function playTone(freq, type, duration, volume = 0.1, when = 0) {
+  if (!audioCtx || !soundEnabled) return;
+  const t = audioCtx.currentTime + when;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.1, t + duration);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + duration + 0.05);
+}
+
+function playNoise(duration, volume = 0.1, when = 0) {
+  if (!audioCtx || !soundEnabled) return;
+  const t = audioCtx.currentTime + when;
+  const bufferSize = audioCtx.sampleRate * duration;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  noise.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start(t);
+  noise.stop(t + duration + 0.05);
+}
+
+function playShoot() {
+  if (!initAudio()) return;
+  playTone(900, 'square', 0.08, 0.12);
+}
+
+function playEnemyHit() {
+  if (!initAudio()) return;
+  playTone(400, 'square', 0.1, 0.1);
+  playNoise(0.06, 0.08);
+}
+
+function playPlayerDeath() {
+  if (!initAudio()) return;
+  playTone(120, 'sawtooth', 0.6, 0.15);
+  playNoise(0.5, 0.12);
+}
+
+function playLevelClear() {
+  if (!initAudio()) return;
+  [523, 659, 784, 1047].forEach((f, i) => playTone(f, 'triangle', 0.15, 0.1, i * 0.1));
+}
+
+function playCapture() {
+  if (!initAudio()) return;
+  playTone(300, 'sawtooth', 0.4, 0.12);
+}
+
+function playFree() {
+  if (!initAudio()) return;
+  playTone(800, 'triangle', 0.2, 0.12);
+  setTimeout(() => playTone(1200, 'triangle', 0.2, 0.12), 120);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  soundBtn.classList.toggle('muted', !soundEnabled);
+  soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) initAudio();
+}
+
+soundBtn.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  toggleSound();
+});
+soundBtn.addEventListener('touchstart', e => { e.preventDefault(); });
+
+// Start audio context on first user interaction (start button)
+document.getElementById('startBtn').addEventListener('click', () => {
+  initAudio();
+});
+
+// Prevent page scroll/zoom on game area
+document.body.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+const player = {
+  x: W * 0.5, y: H - 58,
+  w: 46, h: 36,
+  speed: 6,
+  invuln: 0,
+  shootTimer: 0,
+  color: '#00d2ff',
+  captured: false,
+  capturer: null,
+  doubleShip: false,
+  shipOffsets: [0]
+};
+
+const playerBullets = [];
+const enemyBullets = [];
+const enemies = [];
+const particles = [];
+
+const stars = [];
+for (let i = 0; i < 140; i++) {
+  stars.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    speed: 0.4 + Math.random() * 1.4,
+    size: Math.random() * 1.6,
+    alpha: 0.35 + Math.random() * 0.65
+  });
+}
+
+const ENEMY_TYPES = [
+  { w: 30, h: 24, color: '#ff00ff', hp: 1, score: 50, shootChance: 0.00025, name: 'Scout' },
+  { w: 42, h: 32, color: '#ffd200', hp: 1, score: 100, shootChance: 0.00035, name: 'Bee' },
+  { w: 56, h: 40, color: '#ff4444', hp: 2, score: 180, shootChance: 0.0005, name: 'Commander' }
+];
+
+function rand(min, max) { return min + Math.random() * (max - min); }
+function rectHit(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: rand(-5, 5), vy: rand(-5, 5),
+      life: 1, decay: rand(0.02, 0.045),
+      color, size: rand(2, 5)
+    });
+  }
+}
+
+let formX = 0, formDir = 1, formY = 0;
+
+function createLevel() {
+  enemies.length = 0;
+  enemyBullets.length = 0;
+  playerBullets.length = 0;
+  particles.length = 0;
+  formX = 0; formDir = 1; formY = 0;
+  const rows = 4 + Math.min(state.level - 1, 4);
+  const cols = 8;
+  const startX = (W - cols * 62) / 2 + 30;
+  const startY = 70 + (state.level - 1) * 12;
+  let id = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ti = Math.min(r, ENEMY_TYPES.length - 1);
+      const t = ENEMY_TYPES[ti];
+      enemies.push({
+        id: id++,
+        baseX: startX + c * 62,
+        baseY: startY + r * 52,
+        topRow: r === 0,
+        w: t.w, h: t.h, color: t.color, hp: t.hp, maxHp: t.hp,
+        score: t.score, shootChance: t.shootChance,
+        type: ti,
+        state: 'formation',
+        diveProg: 0,
+        diveTargetX: 0,
+        ox: 0
+      });
+    }
+  }
+}
+
+function updateStars() {
+  stars.forEach(s => {
+    s.y += s.speed;
+    if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+  });
+}
+
+function updatePlayer() {
+  const half = player.w / 2 + 8;
+  if ((keys['ArrowLeft'] || keys['KeyA']) && player.x > half) player.x -= player.speed;
+  if ((keys['ArrowRight'] || keys['KeyD']) && player.x < W - half) player.x += player.speed;
+  if ((keys['ArrowUp'] || keys['KeyW']) && player.y > H / 2) player.y -= player.speed * 0.7;
+  if ((keys['ArrowDown'] || keys['KeyS']) && player.y < H - 30) player.y += player.speed * 0.7;
+  if (player.shootTimer > 0) player.shootTimer--;
+  if ((keys['Space'] || keys['ArrowUp']) && player.shootTimer <= 0) {
+    player.shipOffsets.forEach(off => {
+      playerBullets.push({ x: player.x + off, y: player.y - player.h / 2, w: 6, h: 16, speed: 9 });
+    });
+    player.shootTimer = 14;
+    spawnParticles(player.x, player.y + 6, '#00d2ff', 2);
+    playShoot();
+  }
+  if (player.invuln > 0) player.invuln--;
+}
+
+function updateBullets() {
+  for (let i = playerBullets.length - 1; i >= 0; i--) {
+    const b = playerBullets[i];
+    b.y -= b.speed;
+    if (b.y + b.h < 0) playerBullets.splice(i, 1);
+  }
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const b = enemyBullets[i];
+    b.y += b.speed;
+    if (b.y > H + 20) enemyBullets.splice(i, 1);
+  }
+}
+
+function startDive(e) {
+  e.state = 'diving';
+  e.diveProg = 0;
+  e.diveTargetX = player.x;
+  e.ox = rand(-12, 12);
+}
+
+function updateEnemies() {
+  let anyFormation = false;
+  let minX = W, maxX = 0;
+  enemies.forEach(e => {
+    if (e.state === 'formation') { anyFormation = true; minX = Math.min(minX, e.baseX + formX); maxX = Math.max(maxX, e.baseX + e.w + formX); }
+  });
+
+  const effLvl = state.level === 3 ? 2 : state.level;
+  if (anyFormation) {
+    const moveSpeed = 0.7 + effLvl * 0.12;
+    let hitEdge = false;
+    if (formDir === 1 && maxX > W - 26) { formDir = -1; hitEdge = true; }
+    if (formDir === -1 && minX < 26) { formDir = 1; hitEdge = true; }
+    formX += formDir * moveSpeed;
+    if (hitEdge) formY += 16;
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    let ex, ey;
+    if (e.state === 'formation') {
+      ex = e.baseX + formX;
+      ey = e.baseY + formY;
+      if (Math.random() < e.shootChance * (1 + effLvl * 0.08)) {
+        enemyBullets.push({
+          x: ex + e.w / 2 - 3, y: ey + e.h,
+          w: 6, h: 14, speed: 3 + effLvl * 0.2,
+          color: e.color
+        });
+      }
+      if (state.level > 1 && Math.random() < 0.00025) startDive(e);
+      if (!player.captured && player.invuln <= 0 && e.type === 0 && e.topRow && e.state === 'formation') {
+        if (rectHit(player, { x: ex, y: ey, w: e.w, h: e.h })) {
+          player.captured = true;
+          player.capturer = e;
+          e.capturing = true;
+          playCapture();
+        }
+      }
+    } else if (e.state === 'diving') {
+      e.diveProg += 0.014;
+      const t = Math.min(e.diveProg, 1);
+      const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      ex = e.baseX + formX + (e.diveTargetX - (e.baseX + formX)) * ease + Math.sin(e.diveProg * 6) * e.ox;
+      ey = e.baseY + formY + (H - 90 - (e.baseY + formY)) * ease;
+      if (t >= 1) e.state = 'returning';
+    } else if (e.state === 'returning') {
+      e.diveProg -= 0.012;
+      const t = Math.max(e.diveProg, 0);
+      ex = e.baseX + formX;
+      ey = e.baseY + formY + (H - 90 - (e.baseY + formY)) * t;
+      if (t <= 0) { e.state = 'formation'; e.diveProg = 0; }
+    }
+    e.x = ex; e.y = ey;
+
+    if (e.state !== 'returning' && e.y > H - 10) {
+      state.lives--;
+      updateHud();
+      spawnParticles(player.x, player.y, '#ff4444', 12);
+      enemies.splice(i, 1);
+      player.captured = false;
+      player.capturer = null;
+      setTimeout(() => { player.x = W * 0.5; player.invuln = 60; }, 900);
+      state.shake = 10;
+      if (state.lives <= 0) endGame();
+      continue;
+    }
+
+    if (e.hp <= 0) {
+      state.score += e.score;
+      updateHud();
+      spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 10);
+      enemies.splice(i, 1);
+      checkLevelClear();
+    }
+  }
+}
+
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.life -= p.decay;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function checkCollisions() {
+  for (let bi = playerBullets.length - 1; bi >= 0; bi--) {
+    const b = playerBullets[bi];
+    let hit = false;
+    for (let ei = enemies.length - 1; ei >= 0; ei--) {
+      const e = enemies[ei];
+      if (e.state === 'returning') continue;
+      if (rectHit(b, { x: e.x, y: e.y, w: e.w, h: e.h })) {
+        if (player.captured && player.capturer === e) {
+          player.captured = false;
+          player.doubleShip = true;
+          player.shipOffsets = [-22, 22];
+          player.capturer = null;
+          e.capturing = false;
+          state.score += e.score;
+          updateHud();
+          spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 12);
+          enemies.splice(ei, 1);
+          checkLevelClear();
+          playFree();
+        } else {
+          e.hp--;
+          spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 3);
+          playEnemyHit();
+        }
+        hit = true;
+        break;
+      }
+    }
+    if (hit) playerBullets.splice(bi, 1);
+  }
+  for (let bi = enemyBullets.length - 1; bi >= 0; bi--) {
+    const b = enemyBullets[bi];
+    if (rectHit(b, player) && player.invuln <= 0 && !player.captured) {
+      state.lives--;
+      updateHud();
+      spawnParticles(player.x, player.y, '#ff4444', 30);
+      enemyBullets.splice(bi, 1);
+      player.invuln = 60;
+      state.shake = 20;
+      state.flash = 15;
+      playPlayerDeath();
+      if (state.lives <= 0) endGame();
+    }
+  }
+  if (player.invuln <= 0 && !player.captured) {
+    enemies.forEach(e => {
+      if (e.state !== 'formation') return;
+      if (rectHit(player, { x: e.x, y: e.y, w: e.w, h: e.h })) {
+        state.lives--;
+        updateHud();
+        spawnParticles(player.x, player.y, '#ff4444', 30);
+        player.invuln = 60;
+        state.shake = 20;
+        state.flash = 15;
+        playPlayerDeath();
+        if (state.lives <= 0) endGame();
+      }
+    });
+  }
+}
+
+function checkLevelClear() {
+  if (enemies.length === 0 && !state.gameOver) {
+    player.captured = false;
+    player.capturer = null;
+    state.level++;
+    state.levelClearTimer = 120;
+    updateHud();
+    msgEl.style.opacity = 1;
+    playLevelClear();
+    setTimeout(() => { msgEl.style.opacity = 0; createLevel(); }, 1200);
+  }
+}
+
+function updateHud() {
+  scoreEl.textContent = state.score;
+  livesEl.textContent = state.lives;
+  levelEl.textContent = state.level;
+}
+
+function endGame() {
+  state.gameOver = true;
+  state.started = false;
+  overlay.classList.remove('hidden');
+  document.getElementById('overlayTitle').textContent = 'GAME OVER';
+  document.getElementById('overlaySub').textContent = `Final score: ${state.score}`;
+  startBtn.textContent = 'TRY AGAIN';
+}
+
+function drawStars() {
+  stars.forEach(s => {
+    ctx.globalAlpha = s.alpha;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(s.x, s.y, s.size, s.size);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawShip(x, y, color, w, h, glow) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  ctx.shadowColor = glow || color;
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(0, -h / 2);
+  ctx.lineTo(-w / 2, h / 2 - 6);
+  ctx.lineTo(-w / 5, h / 2 - 6);
+  ctx.lineTo(-w / 6, h / 2 + 2);
+  ctx.lineTo(w / 6, h / 2 + 2);
+  ctx.lineTo(w / 5, h / 2 - 6);
+  ctx.lineTo(w / 2, h / 2 - 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, -h / 4, w / 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  const t = ENEMY_TYPES[e.type];
+  ctx.save();
+  ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
+  if (e.state === 'diving' || e.state === 'returning') ctx.rotate(Math.sin(e.diveProg * 8) * 0.6);
+  ctx.fillStyle = e.color;
+  ctx.shadowColor = e.color;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, e.w / 2, e.h / 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.arc(-e.w / 5, -e.h / 6, e.w / 9, 0, Math.PI * 2);
+  ctx.arc(e.w / 5, -e.h / 6, e.w / 9, 0, Math.PI * 2);
+  ctx.fill();
+  if (e.hp === 2) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-e.w / 2 + 4, e.h / 2 - 6, e.w - 8, 4);
+    ctx.fillStyle = '#0f0';
+    ctx.fillRect(-e.w / 2 + 4, e.h / 2 - 6, (e.w - 8) * (e.hp / e.maxHp), 4);
+  }
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawBullet(b, color) {
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+  ctx.shadowBlur = 0;
+}
+
+function drawParticle(p) {
+  ctx.globalAlpha = p.life;
+  ctx.fillStyle = p.color;
+  ctx.fillRect(p.x, p.y, p.size, p.size);
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  drawStars();
+
+  const shakeX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+  const shakeY = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+  if (state.shake > 0) state.shake--;
+  if (state.flash > 0) state.flash--;
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+
+  const drawPlayer = !player.captured || Math.floor(Date.now() / 80) % 2 === 0;
+  if (drawPlayer) {
+    player.shipOffsets.forEach(off => {
+      drawShip(player.x + off, player.y, player.color, player.w, player.h, '#00d2ff');
+    });
+  }
+
+  if (player.captured && player.capturer) {
+    const e = player.capturer;
+    drawShip(e.x + e.w / 2, e.y - player.h / 2 - 6, player.color, player.w, player.h, '#ff00ff');
+  }
+
+  playerBullets.forEach(b => drawBullet(b, '#00ff9d'));
+  enemyBullets.forEach(b => drawBullet(b, '#ff4444'));
+  enemies.forEach(e => drawEnemy(e));
+  particles.forEach(p => drawParticle(p));
+
+  if (state.flash > 0) {
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + (state.flash / 15) + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  ctx.restore();
+}
+
+function loop() {
+  updateStars();
+  try {
+    if (state.started && !state.gameOver) {
+      updatePlayer();
+      updateBullets();
+      updateEnemies();
+      updateParticles();
+      checkCollisions();
+      if (state.levelClearTimer > 0) state.levelClearTimer--;
+    }
+  } catch (err) {
+    showError('Game error: ' + (err && err.message ? err.message : err));
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function showError(msg) {
+  const el = document.getElementById('error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+window.onerror = (msg, url, line) => {
+  showError('JS error: ' + msg + ' (line ' + line + ')');
+  return false;
+};
+
+startBtn.addEventListener('click', () => {
+  state.score = 0; state.lives = 3; state.level = 1;
+  state.started = true; state.gameOver = false;
+  player.captured = false; player.capturer = null; player.doubleShip = false; player.shipOffsets = [0];
+  tiltCalibrated = false;
+  setTilt(false);
+  window.removeEventListener('deviceorientation', handleDeviceOrientation);
+  window.removeEventListener('devicemotion', handleDeviceMotion);
+  updateHud();
+  overlay.classList.add('hidden');
+  createLevel();
+});
+
+// Also start by clicking the canvas area
+canvas.addEventListener('click', () => {
+  if (!state.started && !state.gameOver) startBtn.click();
+});
+
+loop();
+</script>
+</body>
+</html>
