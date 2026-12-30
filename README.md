@@ -1,6 +1,14 @@
 # Gulugu
 
+<p align="center">
+  <a href="tutorial.md"><img src="screenshot/gulugu.png" alt="Gulugu screenshot" width="600"/></a>
+  <br/><br/>
+  <a href="tutorial.md">Configuration guide</a> &nbsp;|&nbsp; <a href="LICENSE">GPL v3 or later</a>
+</p>
+
 A kid-friendly, Galaga-like arcade game in a single HTML file. Play it directly in any web browser — no web server, no install, no external assets.
+
+**Play online:** https://brodtec.com/gulugu
 
 ## Running
 
@@ -36,6 +44,7 @@ On level 3, the purple ships in the top row can **capture** your ship on contact
 | `index.html` | The complete game (HTML + CSS + JavaScript, all in one file) |
 | `tutorial.md` | Configuration guide — lives, speeds, enemy rates, colors, canvas size, etc. |
 | `SESSION.md` | Work-in-progress log |
+| `LICENSE` | GPL v3 or later |
 
 ## Basis
 
@@ -44,3 +53,7 @@ Inspired by the classic arcade Galaga and the reference implementation at https:
 ## Customization
 
 See **tutorial.md** for where to change lives, enemy speed, fire rates, ship colors, screen size, and more without touching game logic.
+
+## License
+
+This project is licensed under the **GPL v3 or later**. See the [LICENSE](LICENSE) file for details.
